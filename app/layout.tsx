@@ -1,47 +1,33 @@
-import type { Metadata } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
-import Link from "next/link";
-import Nav from "@/components/Nav";
-import TemaToggle from "@/components/TemaToggle";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import Menu from "@/components/Menu";
 import "./globals.css";
 
-const sans = Inter_Tight({ subsets: ["latin"], variable: "--font-sans" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: { default: "Bot Forex v10", template: "%s · Bot Forex v10" },
-  description: "Il bot di trading forex v10 dal vivo su conto demo: operazioni, backtest, strategia, diario e notizie.",
+  title: { default: "Bot oro", template: "%s · Bot oro" },
+  description: "Il bot di trading sull'oro dal vivo su conto demo: andamento, operazioni, calendario economico e rischi.",
+  appleWebApp: { capable: true, title: "Bot oro", statusBarStyle: "black-translucent" },
 };
 
-// Applica il tema salvato prima del primo disegno, cosi' la pagina non lampeggia
-const temaIniziale = `try{var t=localStorage.getItem("tema");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
+export const viewport: Viewport = { themeColor: "#080d10", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: temaIniziale }} />
-      </head>
+    <html lang="it" className={sans.variable}>
       <body>
-        <header className="topbar">
-          <div className="wrap">
-            <Link href="/" className="brand">
-              <span className="logo">FX</span>
-              <span className="brand-name">Bot Forex v10</span>
-              <span className="chip">DEMO</span>
-            </Link>
-            <div className="right">
-              <Nav />
-              <TemaToggle />
-            </div>
+        <div className="app">
+          <Menu />
+          <div className="colonna">
+            <main>{children}</main>
+            <footer>
+              Conto demo, soldi virtuali. I trade compaiono 24 ore dopo la chiusura. I CFD sono strumenti complessi e
+              comportano un alto rischio di perdere denaro rapidamente a causa della leva: la maggior parte dei piccoli
+              investitori perde denaro. Niente su questo sito è un consiglio di investimento.
+            </footer>
           </div>
-        </header>
-        <main className="wrap">{children}</main>
-        <footer className="wrap">
-          Conto demo, soldi virtuali. I trade compaiono 24 ore dopo la chiusura. I CFD sono strumenti complessi e
-          comportano un alto rischio di perdere denaro rapidamente a causa della leva: la maggior parte dei piccoli
-          investitori perde denaro. Niente su questo sito è un consiglio di investimento.
-        </footer>
+        </div>
       </body>
     </html>
   );

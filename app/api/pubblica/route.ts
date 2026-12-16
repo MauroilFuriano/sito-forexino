@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { CHIAVE_FOTOGRAFIA, redis, valida } from "@/lib/dati";
+import { redis, salva, valida } from "@/lib/dati";
 
 export const runtime = "nodejs";
 
@@ -15,8 +15,7 @@ function autorizzato(req: Request): boolean {
 
 export async function POST(req: Request) {
   if (!autorizzato(req)) return Response.json({ errore: "non autorizzato" }, { status: 401 });
-  const db = redis();
-  if (!db) return Response.json({ errore: "storage non configurato" }, { status: 503 });
+  if (!redis()) return Response.json({ errore: "storage non configurato" }, { status: 503 });
 
   const testo = await req.text();
   if (testo.length > MAX_BYTE) return Response.json({ errore: "troppo grande" }, { status: 413 });
@@ -28,6 +27,6 @@ export async function POST(req: Request) {
   }
   if (!valida(corpo)) return Response.json({ errore: "formato non riconosciuto" }, { status: 400 });
 
-  await db.set(CHIAVE_FOTOGRAFIA, corpo);
+  await salva(corpo);
   return Response.json({ ok: true });
 }

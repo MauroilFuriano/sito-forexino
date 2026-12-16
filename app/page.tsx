@@ -1,124 +1,122 @@
 import Link from "next/link";
-import Curva from "@/components/Curva";
-import { leggiFotografia } from "@/lib/dati";
-import { classeSegno, dollari, eta, pct, segnoDollari } from "@/lib/formato";
-import { BACKTEST, REGOLE } from "@/lib/strategia";
+import ContoAllaRovescia from "@/components/ContoAllaRovescia";
+import Grafico from "@/components/Grafico";
+import Orologio from "@/components/Orologio";
+import Testata from "@/components/Testata";
+import { leggiEquity, leggiFotografia } from "@/lib/dati";
+import { classeSegno, dollari, giornoMese, pct, segnoDollari } from "@/lib/formato";
+import { DEPOSITO, LIMITI, nomeRegola } from "@/lib/regole";
+import { caloMassimo, curvaSaldo, tradeDellaDemo } from "@/lib/statistiche";
 
 export const dynamic = "force-dynamic";
 
-const DEPOSITO = 1000;
-const MAX_ETA_S = 300;
+function Barra({ titolo, valore, massimo, nota }: { titolo: string; valore: number | null | undefined; massimo: number; nota: string }) {
+  const quota = valore == null ? 0 : Math.min(100, Math.max(0, (valore / massimo) * 100));
+  return (
+    <div className="limite">
+      <div className="riga">
+        <span>{titolo}</span>
+        <span>
+          <b>{pct(valore)}</b> <span className="tenue">su {pct(massimo, 0)}</span>
+        </span>
+      </div>
+      <div className="barra" role="meter" aria-valuemin={0} aria-valuemax={massimo} aria-valuenow={valore ?? 0} aria-label={titolo}>
+        <i className={quota > 75 ? "vicino" : quota > 50 ? "attento" : ""} style={{ width: `${quota}%` }} />
+      </div>
+      <p className="nota">{nota}</p>
+    </div>
+  );
+}
 
 export default async function Pannello() {
-  const f = await leggiFotografia();
+  const [f, puntiEquity] = await Promise.all([leggiFotografia(), leggiEquity()]);
   const c = f?.conto;
-  const vivo = c?.ts != null && Date.now() / 1000 - c.ts < MAX_ETA_S;
-  const statoTesto = !c ? "In attesa" : !vivo ? "Nessun segnale" : c.stato === "ATTIVO" ? "Attivo" : c.stato === "PAUSA" ? "In pausa" : "Fermo (HALT)";
-  const curva = [DEPOSITO];
-  for (const t of f?.trade ?? []) curva.push(curva[curva.length - 1] + t.profitto);
+  const trade = tradeDellaDemo(f?.trade ?? []);
+  const saldo = curvaSaldo(trade);
+  const curva = puntiEquity.length >= 2 ? puntiEquity : saldo;
+  const equity = c?.equity ?? saldo[saldo.length - 1].v;
+  const variazione = equity - DEPOSITO;
+  const recenti = [...trade].reverse().slice(0, 5);
 
   return (
     <>
-      <div className="head">
-        <div>
-          <p className="sub">Oro + valute intraday · conto hedge · demo</p>
-          <h1>Come sta andando il bot</h1>
-        </div>
-        <div className="status">
-          <span className={`dot ${vivo && c?.stato === "ATTIVO" ? "" : "off"}`} />
-          <span style={{ fontWeight: 600 }}>{statoTesto}</span>
-          <span className="small num">{eta(c?.ts)}</span>
-        </div>
-      </div>
+      <Testata titolo="Pannello" />
+      {!f && <div className="vuoto">Il bot non ha ancora spedito dati al sito.</div>}
 
-      {!f && <div className="empty">Il bot non ha ancora spedito dati al sito.</div>}
+      <div className="griglia">
+        <section className="scheda s8">
+          <div className="saldo">
+            <div>
+              <div className="tenue">Equity del conto</div>
+              <div className="grande">{dollari(equity)}</div>
+              <div className={classeSegno(variazione)}>
+                {segnoDollari(variazione)} ({pct((variazione / DEPOSITO) * 100)}) dall&apos;inizio della demo
+              </div>
+            </div>
+          </div>
+          <Grafico
+            serie={curva}
+            iniziale="mese"
+            etichetta={puntiEquity.length >= 2 ? "Equity del conto ogni 15 minuti" : "Saldo del conto dai trade chiusi"}
+          />
+          <p className="nota">
+            {puntiEquity.length >= 2 ? "Equity registrata ogni 15 minuti." : "Saldo ricostruito dai trade chiusi pubblicati."}
+          </p>
+        </section>
 
-      <div className="row">
-        <div className="card grow2">
-          <div className="spread">
-            <div>
-              <div className="label">Equity</div>
-              <div className="num big">{dollari(c?.equity)}</div>
-            </div>
-            <span className="small">curva: saldo dai trade chiusi pubblicati</span>
-          </div>
-          <Curva valori={curva} etichetta="Saldo del conto demo dai trade chiusi" />
-        </div>
-        <div className="stack grow1">
-          <div className="card kpi">
-            <div>
-              <div className="label">Oggi</div>
-              <div className={`num mid ${classeSegno(c?.pnl.giorno)}`}>{segnoDollari(c?.pnl.giorno)}</div>
-            </div>
-            <span className="small" style={{ textAlign: "right" }}>
-              settimana {segnoDollari(c?.pnl.settimana)}
-              <br />
-              mese {segnoDollari(c?.pnl.mese)}
-            </span>
-          </div>
-          <div className="card kpi">
-            <div>
-              <div className="label">Drawdown</div>
-              <div className="num mid">{pct(c?.pnl.drawdown_pct)}</div>
-            </div>
-            <span className="small">max backtest {pct(BACKTEST.calo_massimo_pct)}</span>
-          </div>
-          <div className="card kpi">
-            <div>
-              <div className="label">Rischio aperto</div>
-              <div className="num mid">{pct(c?.rischio.aperto_pct)}</div>
-            </div>
-            <span className="small">
-              limite {pct(c?.rischio.limite_aperto_pct)} · {c?.posizioni_aperte ?? 0} posizioni
-            </span>
-          </div>
-          <div className="card kpi">
-            <div>
-              <div className="label">Perdita di oggi</div>
-              <div className="num mid">{pct(c?.rischio.perdita_oggi_pct)}</div>
-            </div>
-            <span className="small">limite {pct(c?.rischio.limite_giorno_pct)}</span>
-          </div>
-        </div>
-      </div>
+        <section className="scheda s4 limiti">
+          <h2>Limiti di sicurezza</h2>
+          <Barra titolo="Perdita di oggi" valore={c?.rischio.perdita_oggi_pct} massimo={c?.rischio.limite_giorno_pct ?? LIMITI.perdita_giorno_pct} nota="Oltre il limite niente nuovi trade fino a domani" />
+          <Barra titolo="Calo dal massimo" valore={c?.pnl.drawdown_pct} massimo={LIMITI.calo_halt_pct} nota="Al 25% il bot si ferma del tutto" />
+          <Barra
+            titolo="Rischio aperto"
+            valore={c?.rischio.aperto_pct}
+            massimo={c?.rischio.limite_aperto_pct ?? LIMITI.rischio_aperto_pct}
+            nota={`${c?.posizioni_aperte ?? 0} ${c?.posizioni_aperte === 1 ? "posizione aperta" : "posizioni aperte"}`}
+          />
+          <ContoAllaRovescia />
+        </section>
 
-      <div className="row">
-        <div className="card grow2" style={{ gap: 6 }}>
-          <h2>Orari degli ingressi · ora italiana</h2>
-          {[...REGOLE].sort((a, b) => a.entra.localeCompare(b.entra)).map((r) => (
-            <div className="rule" key={r.nome}>
-              <span className="t">{r.entra}</span>
-              <span className="s">{r.simbolo}</span>
-              <span className="label">
-                {r.descrizione} · esce al più tardi {r.esce}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="card grow1 hero">
-          <span className="label">
-            Backtest {BACKTEST.prova} · {BACKTEST.periodo}
-          </span>
-          <span className="num big">
-            +{pct(BACKTEST.rendimento_annuo_pct)}
-            <span className="label" style={{ fontSize: 16 }}> l&apos;anno, simulato</span>
-          </span>
-          <div className="facts">
-            <div>
-              <span className="small">Sharpe</span>
-              <span className="num">{BACKTEST.sharpe.toLocaleString("it-IT")}</span>
-            </div>
-            <div>
-              <span className="small">Calo massimo</span>
-              <span className="num">{pct(BACKTEST.calo_massimo_pct)}</span>
-            </div>
-            <div>
-              <span className="small">Deflated Sharpe</span>
-              <span className="num">{BACKTEST.deflated_sharpe.toLocaleString("it-IT")}</span>
-            </div>
-          </div>
-          <Link href="/backtest">Confronta con la demo →</Link>
-        </div>
+        {(
+          [
+            ["Oggi", c?.pnl.giorno],
+            ["Settimana", c?.pnl.settimana],
+            ["Mese", c?.pnl.mese],
+          ] as const
+        ).map(([nome, valore]) => (
+          <section className="scheda s3 cifra" key={nome}>
+            <span className="tenue">{nome}</span>
+            <span className={`medio ${classeSegno(valore)}`}>{segnoDollari(valore)}</span>
+          </section>
+        ))}
+        <section className="scheda s3 cifra">
+          <span className="tenue">Calo massimo della demo</span>
+          <span className="medio">{pct(caloMassimo(curva))}</span>
+        </section>
+
+        <section className="scheda s8">
+          <h2>Orologio delle regole · ora italiana</h2>
+          <Orologio />
+        </section>
+
+        <section className="scheda s4">
+          <h2>Operazioni recenti</h2>
+          {recenti.length === 0 ? (
+            <p className="tenue">Ancora nessun trade chiuso da più di 24 ore.</p>
+          ) : (
+            recenti.map((t) => (
+              <div className="elenco-breve" key={t.trade_id}>
+                <span>
+                  {giornoMese(t.chiusa)} · {nomeRegola(t.regola)}
+                </span>
+                <b className={classeSegno(t.profitto)}>{segnoDollari(t.profitto)}</b>
+              </div>
+            ))
+          )}
+          <Link href="/operazioni" className="tenue">
+            Tutte le operazioni
+          </Link>
+        </section>
       </div>
     </>
   );

@@ -1,80 +1,54 @@
 import type { Metadata } from "next";
-import { LIMITI, REGOLE, VALIDE_FINO } from "@/lib/strategia";
+import Orologio from "@/components/Orologio";
+import Testata from "@/components/Testata";
+import { LIMITI } from "@/lib/regole";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Strategia" };
 
 export default function Strategia() {
   return (
     <>
-      <div className="head">
-        <div>
-          <p className="sub">Versione 10 · regole valide fino al {VALIDE_FINO}</p>
-          <h1>Come lavora il bot</h1>
-        </div>
-      </div>
-
-      <div className="row">
-        <section className="card grow2" style={{ gap: 14 }}>
-          <h2>In breve</h2>
+      <Testata titolo="Strategia" />
+      <div className="griglia">
+        <section className="scheda s12">
+          <h2>Cosa fa il bot, in breve</h2>
           <p style={{ margin: 0 }}>
-            Sei regole intraday a orario fisso: due sull&apos;oro e quattro sulle valute. Ogni sei mesi le regole si
-            scelgono di nuovo con i soli dati passati (selezione walk-forward), senza ritocchi a mano.
+            Il bot fa trading solo sull&apos;oro con tre regole automatiche, ognuna nella sua fascia oraria. Molti giorni non entra:
+            aspetta che il mercato dia il segnale giusto. Ogni operazione ha lo stop già inviato al broker, che protegge anche se il
+            bot si spegne.
           </p>
-          <p style={{ margin: 0 }}>
-            Un trade parte solo se la regola dà il segnale e passa i filtri: tendenza degli ultimi 100 giorni e costo
-            piccolo rispetto allo stop. Molti giorni una regola non entra.
-          </p>
-          <p style={{ margin: 0 }}>
-            <strong>Uscite.</strong> Oro: metà posizione a +1R, metà a +2R, e dopo il primo target lo stop va a
-            pareggio. Valute: target a +2R. In ogni caso, all&apos;orario di uscita la posizione si chiude. Stop e target
-            stanno sul server del broker: proteggono anche se il PC si spegne.
-          </p>
-          <p style={{ margin: 0 }}>
-            <strong>Cosa non fa.</strong> Niente martingala, griglie o medie sulle perdite. Quando non sa cosa possiede
-            si ferma, e la ripartenza la decide una persona. Telegram e questo sito guardano soltanto: non aprono trade e
-            non aumentano il rischio.
-          </p>
-        </section>
-        <section className="card grow1" style={{ gap: 6 }}>
-          <h2>Limiti di rischio</h2>
-          {LIMITI.map((l) => (
-            <div className="rule" key={l.label} style={{ justifyContent: "space-between" }}>
-              <span>{l.label}</span>
-              <span className="t">{l.valore}</span>
+          <div className="regole">
+            <div>
+              <b>F3</b>
+              <p className="tenue">Di notte.</p>
             </div>
-          ))}
+            <div>
+              <b>F2</b>
+              <p className="tenue">Di giorno.</p>
+            </div>
+            <div>
+              <b>Rottura di Londra</b>
+              <p className="tenue">All&apos;apertura di Londra.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="scheda s8">
+          <h2>Quando può entrare · ora italiana</h2>
+          <Orologio />
+        </section>
+
+        <section className="scheda s4 cifra">
+          <h2>Rischio</h2>
+          <span className="medio">2% del conto</span>
+          <span className="tenue">per operazione, fino al 5% quando serve il lotto minimo.</span>
+          <span className="tenue">
+            Perdita massima nella giornata {LIMITI.perdita_giorno_pct}%, rischio aperto massimo {LIMITI.rischio_aperto_pct}%, stop del bot al{" "}
+            {LIMITI.calo_halt_pct}% di calo.
+          </span>
         </section>
       </div>
-
-      <section className="card">
-        <h2>Le regole · ora italiana</h2>
-        <div className="tablebox">
-          <table>
-            <thead>
-              <tr>
-                <th>Simbolo</th>
-                <th>Regola</th>
-                <th>Entra</th>
-                <th>Esce al più tardi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {REGOLE.map((r) => (
-                <tr key={r.nome}>
-                  <td style={{ fontWeight: 600 }}>{r.simbolo}</td>
-                  <td>{r.descrizione}</td>
-                  <td className="num">{r.entra}</td>
-                  <td className="num">{r.esce}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="note">
-          Con un conto da 1.000 USD lo stop dell&apos;oro spesso vale più del rischio ammesso anche al lotto minimo: in
-          quei giorni il trade sull&apos;oro viene saltato, e lo trovi tra i saltati in Operazioni.
-        </p>
-      </section>
     </>
   );
 }

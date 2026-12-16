@@ -21,16 +21,16 @@ export default async function Articolo({ params }: Params) {
   const a = await articolo((await params).slug);
   if (!a) notFound();
   return (
-    <article className="card" style={{ padding: "28px 28px 36px" }}>
-      <Link href="/diario" className="small" style={{ textDecoration: "none" }}>
+    <article className="scheda" style={{ padding: "28px 24px 36px" }}>
+      <Link href="/diario" className="tenue" style={{ textDecoration: "none" }}>
         ← Diario
       </Link>
-      <div className="spread" style={{ alignItems: "baseline" }}>
+      <div className="saldo" style={{ alignItems: "baseline" }}>
         <h1 style={{ margin: 0, fontSize: 30, letterSpacing: "-0.02em" }}>{a.meta.titolo}</h1>
-        <span className="tag">{a.meta.tag}</span>
+        <span className="etichetta">{a.meta.tag}</span>
       </div>
       {a.meta.data && (
-        <span className="small num">
+        <span className="tenue">
           {new Date(a.meta.data).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" })}
         </span>
       )}
