@@ -102,7 +102,7 @@ export default async function Pannello() {
         <section className="scheda s4">
           <h2>Operazioni recenti</h2>
           {recenti.length === 0 ? (
-            <p className="tenue">Ancora nessun trade chiuso da più di 24 ore.</p>
+            <p className="tenue">Ancora nessun trade chiuso.</p>
           ) : (
             recenti.map((t) => (
               <div className="elenco-breve" key={t.trade_id}>

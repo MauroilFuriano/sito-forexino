@@ -73,7 +73,7 @@ export default function VistaOperazioni({ trade, saltati, ritardoOre }: { trade:
             <option value="persi">In perdita o pari</option>
           </select>
         </div>
-        <p className="nota">Le operazioni compaiono {ritardoOre} ore dopo la chiusura. Tocca una riga per il dettaglio.</p>
+        <p className="nota">{ritardoOre > 0 ? `Le operazioni compaiono ${ritardoOre} ore dopo la chiusura.` : "Le operazioni compaiono appena chiuse."} Tocca una riga per il dettaglio.</p>
         <div className="lista">
           {elenco.length === 0 && <div className="vuoto">Nessuna operazione con questi filtri.</div>}
           {elenco.map((t) => (

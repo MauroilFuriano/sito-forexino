@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="colonna">
             <main>{children}</main>
             <footer>
-              Conto demo, soldi virtuali. I trade compaiono 24 ore dopo la chiusura. I CFD sono strumenti complessi e
+              Conto demo, soldi virtuali. Sul sito compaiono solo i trade chiusi. I CFD sono strumenti complessi e
               comportano un alto rischio di perdere denaro rapidamente a causa della leva: la maggior parte dei piccoli
               investitori perde denaro. Niente su questo sito è un consiglio di investimento.
             </footer>
