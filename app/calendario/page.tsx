@@ -27,7 +27,7 @@ function RigaEvento({ e, passato }: { e: Evento; passato: boolean }) {
           Precedente<b>{e.precedente || "—"}</b>
         </span>
         <span>
-          Uscito<b>{e.uscito ? e.uscito : passato ? <span className="in-arrivo">in attesa</span> : "—"}</b>
+          Uscito<b>{e.uscito ? e.uscito : passato && e.cercato ? <span className="in-arrivo">in attesa</span> : "—"}</b>
         </span>
         {s && (
           <span>

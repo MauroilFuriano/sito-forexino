@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Testata from "@/components/Testata";
 import VistaOperazioni from "@/components/VistaOperazioni";
 import { leggiFotografia } from "@/lib/dati";
+import { descriviSalto } from "@/lib/regole";
 import { tradeDellaDemo } from "@/lib/statistiche";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export default async function Operazioni() {
   return (
     <>
       <Testata titolo="Operazioni" sotto="Orari italiani · solo trade chiusi" />
-      <VistaOperazioni trade={tradeDellaDemo(f?.trade ?? [])} saltati={f?.saltati ?? []} ritardoOre={f?.ritardo_ore ?? 24} />
+      <VistaOperazioni trade={tradeDellaDemo(f?.trade ?? [])} saltati={(f?.saltati ?? []).map((saltato) => ({ ...saltato, motivo: descriviSalto(saltato.motivo) }))} ritardoOre={f?.ritardo_ore ?? 24} />
     </>
   );
 }

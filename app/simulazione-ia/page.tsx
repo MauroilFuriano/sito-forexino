@@ -11,7 +11,8 @@ const fiducia = (f: number | null | undefined) => (f == null ? "" : ` · fiducia
 
 function durata(minuti: number | null) {
   if (minuti == null) return "";
-  return minuti >= 60 ? ` · per le prossime ${(minuti / 60).toLocaleString("it-IT", { maximumFractionDigits: 1 })} ore` : ` · per i prossimi ${minuti} minuti`;
+  if (minuti === 60) return " · per la prossima ora";
+  return minuti > 60 ? ` · per le prossime ${(minuti / 60).toLocaleString("it-IT", { maximumFractionDigits: 1 })} ore` : ` · per i prossimi ${minuti} minuti`;
 }
 
 export default async function SimulazioneIa() {
@@ -40,7 +41,7 @@ export default async function SimulazioneIa() {
                 {fiducia(parere.fiducia)}
               </span>
               {parere.motivo && <p style={{ margin: 0 }}>{parere.motivo}</p>}
-              {parere.eventi_chiave && parere.eventi_chiave.length > 0 && <p className="nota">Eventi da guardare: {parere.eventi_chiave.join(" · ")}</p>}
+              {parere.eventi_chiave && parere.eventi_chiave.length > 0 && <p className="nota">Eventi da guardare (ora UTC): {parere.eventi_chiave.join(" · ")}</p>}
             </>
           ) : (
             <p className="in-arrivo">Dati in arrivo.</p>

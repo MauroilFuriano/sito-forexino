@@ -22,4 +22,18 @@ export const DEPOSITO = 2000;
 export const INIZIO_DEMO = "2026-11-09T00:00:00+01:00";
 
 export const USCITE: Record<string, string> = { tp: "target", sl: "stop", tempo: "a orario", bot: "chiusa dal bot", altro: "altro" };
+const MOTIVI_SALTO: [RegExp, string][] = [
+  [/range/i, "movimento della notte fuori dai limiti"],
+  [/tassi/i, "tassi contro la direzione"],
+  [/rottura/i, "nessuna rottura"],
+  [/lotto minimo/i, "rischio troppo alto per il lotto minimo"],
+  [/perdita|calo|halt/i, "limite di perdita raggiunto"],
+  [/media|sma/i, "oro sotto la media di lungo periodo"],
+  [/spread|costi/i, "costi del broker troppo alti"],
+  [/evento|notizi|calendario/i, "notizia importante in arrivo"],
+];
+
+// Il motivo del bot contiene le soglie dei filtri: sul sito va solo la frase semplice
+export const descriviSalto = (motivo: string) => MOTIVI_SALTO.find(([schema]) => schema.test(motivo))?.[1] ?? "condizioni non adatte";
+
 export const descriviUscita = (motivi: string[]) => motivi.filter(Boolean).map((m) => USCITE[m] ?? m).join(" + ") || "—";

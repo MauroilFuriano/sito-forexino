@@ -37,6 +37,7 @@ export type Evento = {
   precedente: string | null;
   uscito: string | null;
   fonte: string | null;
+  cercato?: boolean | null;
 };
 
 export type Direzione = "rialzo" | "ribasso" | "neutro" | string;
