@@ -3,7 +3,8 @@ import Link from "next/link";
 import Testata from "@/components/Testata";
 import { elencoArticoli } from "@/lib/diario";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Diario" };
 
 const dataBreve = (d: string) => (d ? new Date(d).toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");

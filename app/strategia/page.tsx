@@ -3,7 +3,8 @@ import Orologio from "@/components/Orologio";
 import Testata from "@/components/Testata";
 import { LIMITI } from "@/lib/regole";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Strategia" };
 
 export default function Strategia() {

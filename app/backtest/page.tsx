@@ -5,7 +5,8 @@ import { pct } from "@/lib/formato";
 import { INIZIO_DEMO, NOMI_REGOLE } from "@/lib/regole";
 import { perRegola, statistiche, tradeDellaDemo } from "@/lib/statistiche";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Backtest e realtà" };
 
 const numero = (v: number | null | undefined, cifre = 2) => (v == null ? "—" : v.toLocaleString("it-IT", { maximumFractionDigits: cifre }));

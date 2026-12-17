@@ -4,7 +4,8 @@ import Icona from "@/components/Icona";
 import Testata from "@/components/Testata";
 import { SECONDARIE } from "@/lib/sezioni";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Altro" };
 
 export default function Altro() {

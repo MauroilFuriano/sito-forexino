@@ -161,6 +161,13 @@ a.titolo:hover { color: var(--acc); }
   .evento .numeri { grid-column: 3; justify-content: flex-start; text-align: left; }
 }
 
+.caricamento { display: flex; flex-direction: column; gap: 14px; }
+.scheletro { display: block; background: var(--pan2); border-radius: 8px; }
+.scheletro-scheda { background: var(--pan); }
+
 @media (prefers-reduced-motion: no-preference) {
   .barra i { transition: width 0.3s; }
+  .scheletro, .scheletro-scheda { animation: pulsa 1.2s ease-in-out infinite; }
 }
+
+@keyframes pulsa { 50% { opacity: 0.55; } }

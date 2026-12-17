@@ -5,7 +5,8 @@ import { leggiFotografia } from "@/lib/dati";
 import { descriviSalto } from "@/lib/regole";
 import { tradeDellaDemo } from "@/lib/statistiche";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Operazioni" };
 
 export default async function Operazioni() {

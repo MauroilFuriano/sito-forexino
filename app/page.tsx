@@ -8,7 +8,8 @@ import { classeSegno, dollari, giornoMese, pct, segnoDollari } from "@/lib/forma
 import { DEPOSITO, LIMITI, nomeRegola } from "@/lib/regole";
 import { caloMassimo, curvaSaldo, tradeDellaDemo } from "@/lib/statistiche";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 
 function Barra({ titolo, valore, massimo, nota }: { titolo: string; valore: number | null | undefined; massimo: number; nota: string }) {
   const quota = valore == null ? 0 : Math.min(100, Math.max(0, (valore / massimo) * 100));

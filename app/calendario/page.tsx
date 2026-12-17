@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Eta from "@/components/Eta";
 import Testata from "@/components/Testata";
 import { type Evento, leggiMercato } from "@/lib/dati";
-import { classeSegno, dataOra, eta, linkSicuro, ora, pct } from "@/lib/formato";
+import { classeSegno, dataOra, linkSicuro, ora, pct } from "@/lib/formato";
 import { IMPATTO, classeDirezione, descriviDirezione, sorpresa } from "@/lib/mercato";
 import { ZONA, giornoRoma } from "@/lib/tempo";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Calendario" };
 
 const nomeGiorno = (ms: number) => new Date(ms).toLocaleDateString("it-IT", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
@@ -58,7 +60,7 @@ export default async function Calendario() {
         <div className="vuoto">Dati in arrivo: il calendario arriverà dal bot con la nuova fotografia.</div>
       ) : (
         <p className="nota" style={{ margin: 0 }}>
-          Ultimo aggiornamento dal bot {eta(Date.parse(m?.aggiornato ?? salvato.ricevuto), adesso)}.
+          Ultimo aggiornamento dal bot <Eta ms={Date.parse(m?.aggiornato ?? salvato.ricevuto)} />.
         </p>
       )}
 

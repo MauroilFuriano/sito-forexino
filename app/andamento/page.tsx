@@ -4,7 +4,8 @@ import VistaAndamento from "@/components/VistaAndamento";
 import { leggiEquity, leggiFotografia } from "@/lib/dati";
 import { tradeDellaDemo } from "@/lib/statistiche";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Andamento" };
 
 export default async function Andamento() {

@@ -4,7 +4,8 @@ import { leggiMercato } from "@/lib/dati";
 import { classeSegno, dataOra, pct, prezzo } from "@/lib/formato";
 import { classeDirezione, descriviDirezione } from "@/lib/mercato";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 60;
 export const metadata: Metadata = { title: "Simulazione IA" };
 
 const fiducia = (f: number | null | undefined) => (f == null ? "" : ` · fiducia ${pct(f * 100, 0)}`);
