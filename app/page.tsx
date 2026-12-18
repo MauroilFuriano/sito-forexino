@@ -6,7 +6,7 @@ import Testata from "@/components/Testata";
 import { leggiEquity, leggiFotografia } from "@/lib/dati";
 import { classeSegno, dollari, giornoMese, pct, segnoDollari } from "@/lib/formato";
 import { DEPOSITO, LIMITI, nomeRegola } from "@/lib/regole";
-import { caloMassimo, curvaSaldo, tradeDellaDemo } from "@/lib/statistiche";
+import { caloMassimo, curvaSaldo, storiaConto, tradeDellaDemo } from "@/lib/statistiche";
 
 export const dynamic = "force-static";
 export const revalidate = 60;
@@ -34,7 +34,7 @@ export default async function Pannello() {
   const c = f?.conto;
   const trade = tradeDellaDemo(f?.trade ?? []);
   const saldo = curvaSaldo(trade);
-  const curva = puntiEquity.length >= 2 ? puntiEquity : saldo;
+  const curva = storiaConto(saldo, puntiEquity);
   const equity = c?.equity ?? saldo[saldo.length - 1].v;
   const variazione = equity - DEPOSITO;
   const recenti = [...trade].reverse().slice(0, 5);
@@ -58,10 +58,10 @@ export default async function Pannello() {
           <Grafico
             serie={curva}
             iniziale="mese"
-            etichetta={puntiEquity.length >= 2 ? "Equity del conto ogni 15 minuti" : "Saldo del conto dai trade chiusi"}
+            etichetta="Andamento del conto"
           />
           <p className="nota">
-            {puntiEquity.length >= 2 ? "Equity registrata ogni 15 minuti." : "Saldo ricostruito dai trade chiusi pubblicati."}
+            {puntiEquity.length >= 2 ? `Fino al ${giornoMese(puntiEquity[0].t)} saldo dai trade chiusi, poi equity registrata ogni 15 minuti.` : "Saldo ricostruito dai trade chiusi pubblicati."}
           </p>
         </section>
 

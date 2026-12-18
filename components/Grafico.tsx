@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PuntoEquity } from "@/lib/dati";
-import { dataOra, dollari, pct } from "@/lib/formato";
+import { classeSegno, dataOra, dollari, pct, segnoDollari } from "@/lib/formato";
 import { caloDalMassimo } from "@/lib/statistiche";
 
 const PERIODI = { settimana: ["Settimana", 7], mese: ["Mese", 30], anno: ["Anno", 365], tutto: ["Tutto", Infinity] } as const;
@@ -32,7 +32,9 @@ export default function Grafico({ serie, conCalo = false, iniziale = "tutto", et
     if (serie.length === 0) return serie;
     const giorni = PERIODI[periodo][1];
     const da = serie[serie.length - 1].t - giorni * 86_400_000;
-    const dentro = serie.filter((p) => p.t >= da);
+    const primo = serie.findIndex((p) => p.t >= da);
+    // Il punto appena prima della finestra da' il valore di partenza del periodo
+    const dentro = primo < 0 ? [] : serie.slice(Math.max(0, primo - 1));
     return dentro.length >= 2 ? dentro : serie.slice(-2);
   }, [serie, periodo]);
 
@@ -67,6 +69,8 @@ export default function Grafico({ serie, conCalo = false, iniziale = "tutto", et
   }
 
   const scelto = indice != null && indice < visibili.length ? visibili[indice] : null;
+  const partenza = visibili[0]?.v ?? 0;
+  const variazione = (visibili[visibili.length - 1]?.v ?? 0) - partenza;
 
   return (
     <div className="grafico">
@@ -77,6 +81,14 @@ export default function Grafico({ serie, conCalo = false, iniziale = "tutto", et
           </button>
         ))}
       </div>
+      {visibili.length >= 2 && (
+        <p className="nel-periodo">
+          {periodo === "tutto" ? "Dall'inizio" : `Nell'ultim${periodo === "settimana" ? "a settimana" : periodo === "mese" ? "o mese" : "o anno"}`}:{" "}
+          <b className={classeSegno(variazione)}>
+            {segnoDollari(variazione)} ({pct(partenza ? (variazione / partenza) * 100 : 0)})
+          </b>
+        </p>
+      )}
       <div className="tela">
         <svg
           ref={svgRef}

@@ -12,6 +12,12 @@ export function curvaSaldo(trade: Trade[]): PuntoEquity[] {
   return curva;
 }
 
+export function storiaConto(saldo: PuntoEquity[], equity: PuntoEquity[]): PuntoEquity[] {
+  if (equity.length < 2) return saldo;
+  // Prima che il sito registrasse l'equity, la storia del conto e' il saldo ricostruito dai trade chiusi
+  return [...saldo.filter((p) => p.t < equity[0].t), ...equity];
+}
+
 export function caloDalMassimo(serie: PuntoEquity[]): number[] {
   let massimo = -Infinity;
   return serie.map((p) => {

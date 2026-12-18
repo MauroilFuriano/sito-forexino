@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import type { PuntoEquity, Trade } from "@/lib/dati";
 import { classeSegno, segnoDollari } from "@/lib/formato";
 import { NOMI_REGOLE, nomeRegola } from "@/lib/regole";
-import { curvaSaldo, risultatiPer } from "@/lib/statistiche";
+import { curvaSaldo, risultatiPer, storiaConto } from "@/lib/statistiche";
 import Grafico from "./Grafico";
 
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
@@ -25,7 +25,7 @@ export default function VistaAndamento({ trade, equity }: { trade: Trade[]; equi
   const [anno, mese] = meseCorrente.split("-").map(Number);
   const vuoti = (new Date(Date.UTC(anno, mese - 1, 1)).getUTCDay() + 6) % 7;
   const giorniMese = new Date(Date.UTC(anno, mese, 0)).getUTCDate();
-  const serie = curva === "equity" && regola === "tutte" ? equity : saldo;
+  const serie = curva === "equity" && regola === "tutte" ? storiaConto(saldo, equity) : saldo;
 
   return (
     <div className="griglia">
@@ -43,14 +43,15 @@ export default function VistaAndamento({ trade, equity }: { trade: Trade[]; equi
             </select>
             <select aria-label="Curva" value={curva} onChange={(e) => setCurva(e.target.value as "saldo" | "equity")} disabled={regola !== "tutte"}>
               <option value="saldo">Saldo dai trade</option>
-              <option value="equity">Equity ogni 15 minuti</option>
+              <option value="equity">Equity del conto</option>
             </select>
           </div>
         </div>
         <Grafico serie={serie} conCalo etichetta="Andamento del conto e calo dal massimo" />
         <p className="nota">
-          Il saldo parte da 2.000 $ all&apos;inizio della demo e somma i trade chiusi. L&apos;equity, con le posizioni aperte, è
-          registrata dal sito ogni 15 minuti. Con una regola scelta si vede solo il saldo dei suoi trade.
+          Il saldo parte da 2.000 $ all&apos;inizio della demo e somma i trade chiusi. L&apos;equity del conto usa il saldo dei trade
+          fino a quando il sito ha iniziato a registrarla, poi l&apos;equity vera ogni 15 minuti, con le posizioni aperte. Con una regola
+          scelta si vede solo il saldo dei suoi trade.
         </p>
       </section>
 

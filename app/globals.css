@@ -64,6 +64,8 @@ h2 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
 .periodi { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 3px; align-self: flex-start; flex-wrap: wrap; }
 .periodi button { background: none; border: 0; padding: 8px 12px; border-radius: 8px; color: var(--tenue); cursor: pointer; min-height: 40px; font-size: 13px; font-weight: 600; }
 .periodi button[aria-pressed="true"] { background: var(--pan2); color: var(--acc); }
+.nel-periodo { margin: 8px 0 0; font-size: 13px; color: var(--tenue); }
+.nel-periodo b { font-size: 15px; }
 .tela { position: relative; }
 .tela svg { display: block; width: 100%; touch-action: pan-y; }
 .asse { fill: var(--tenue); font-size: 11px; }
@@ -115,6 +117,15 @@ select { font-size: 16px; background: var(--pan2); border: 1px solid var(--linea
 .barra-doppia .binario i { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
 .barra-doppia b { text-align: right; }
 
+.schede-telefono { display: none; }
+.giorni-scelta { margin-top: 4px; }
+.giorni-scelta button { position: relative; text-transform: capitalize; min-height: 44px; }
+.punto-oggi { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
+.da-non-perdere { background: var(--bg); border-radius: 12px; padding: 4px 12px 8px; }
+.da-non-perdere h3 { font-size: 13px; color: var(--tenue); margin: 8px 0 4px; font-weight: 600; }
+.da-non-perdere button { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; background: none; border: 0; border-top: 1px solid var(--linea); color: var(--ink); text-align: left; padding: 10px 0; font: inherit; font-size: 14px; cursor: pointer; min-height: 44px; }
+.da-non-perdere button .tenue { text-transform: capitalize; }
+.da-non-perdere button[aria-pressed="true"] span:nth-child(2) { color: var(--acc); }
 .giorno-cal h3 { font-size: 13px; color: var(--tenue); margin: 14px 0 4px; font-weight: 600; text-transform: capitalize; }
 .evento { display: grid; grid-template-columns: 48px 12px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea); font-size: 14px; }
 .impatto { width: 10px; height: 10px; border-radius: 3px; background: var(--linea); }
@@ -158,6 +169,10 @@ a.titolo:hover { color: var(--acc); }
   .basso a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--tenue); text-decoration: none; min-height: 48px; }
   .basso a[aria-current="page"] { color: var(--acc); }
   .evento { grid-template-columns: 42px 12px minmax(0, 1fr); }
+  .schede-telefono { display: flex; align-self: stretch; }
+  .schede-telefono button { flex: 1; min-height: 44px; }
+  [data-scheda="calendario"] > .scheda-notizie, [data-scheda="notizie"] > .scheda-calendario { display: none !important; }
+  .da-non-perdere button { grid-template-columns: 72px minmax(0, 1fr) auto; }
   .evento .numeri { grid-column: 3; justify-content: flex-start; text-align: left; }
 }
 

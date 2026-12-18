@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redis, salva, valida } from "@/lib/dati";
 
 export const runtime = "nodejs";
@@ -28,5 +29,8 @@ export async function POST(req: Request) {
   if (!valida(corpo)) return Response.json({ errore: "formato non riconosciuto" }, { status: 400 });
 
   await salva(corpo);
+  // Le pagine restano in cache al massimo 60 s: con poche visite servirebbero dati vecchi di minuti, quindi ogni
+  // fotografia nuova le invalida tutte
+  revalidatePath("/", "layout");
   return Response.json({ ok: true });
 }
