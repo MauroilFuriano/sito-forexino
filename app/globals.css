@@ -105,6 +105,13 @@ select { font-size: 16px; background: var(--pan2); border: 1px solid var(--linea
 .dettaglio b { display: block; font-size: 15px; }
 .saltato { padding: 8px 0; border-top: 1px solid var(--linea); font-size: 13px; }
 
+.mese-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mese-titolo { text-align: center; font-size: 13px; }
+.mese-titolo h2 { margin: 0; text-transform: capitalize; }
+.mese-titolo b { white-space: nowrap; }
+.mese-testa button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; background: var(--bg); border: 0; border-radius: 10px; color: var(--ink); cursor: pointer; }
+.mese-testa button:disabled { opacity: 0.3; cursor: default; }
+.mese-testa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mese { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .mese .intestazione { text-align: center; color: var(--tenue); font-size: 12px; }
 .mese .giorno { aspect-ratio: 1; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 11px; background: var(--bg); }
